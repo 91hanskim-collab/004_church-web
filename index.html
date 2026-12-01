@@ -28,6 +28,7 @@
     <!-- Firebase SDK (모듈 아닌 일반 방식) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 
     <style>
       * {
@@ -164,6 +165,9 @@
         border-color: var(--blue);
         background: #fff;
       }
+      .signup-help { margin: 8px 0 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: #f8faff; color: var(--sub); font-size: 13px; }
+      .signup-help summary { color: var(--blue); font-weight: 700; cursor: pointer; }
+      .signup-help ol { margin: 10px 0 0 18px; line-height: 1.8; }
       .l-btn-main {
         width: 100%;
         padding: 15px;
@@ -1677,19 +1681,14 @@
         <div class="ls-card" id="loginCard">
           <h2>로그인</h2>
           <p>교인 계정으로 로그인하세요</p>
-          <input class="l-inp" id="loginName" placeholder="이름" />
+          <input class="l-inp" id="loginName" type="text" autocomplete="username" placeholder="휴대폰 번호 (관리자는 이메일 가능)" />
           <input
             class="l-inp"
             type="password"
             id="loginPw"
             placeholder="비밀번호"
           />
-          <div class="auto-login-row">
-            <input type="checkbox" id="autoLoginCheck" /><label
-              for="autoLoginCheck"
-              >자동 로그인</label
-            >
-          </div>
+          <div class="auto-login-row">이 기기에서는 로그인 상태가 유지됩니다.</div>
           <div class="l-err" id="loginErr"></div>
           <button class="l-btn-main" style="margin-top: 16px" id="loginBtn">
             로그인
@@ -1709,20 +1708,32 @@
         </div>
         <div class="ls-card" id="signupCard" style="display: none">
           <h2>회원가입</h2>
-          <p>가입 후 관리자 승인이 필요해요</p>
-          <input class="l-inp" id="signupName" placeholder="이름" />
+          <p>가입 후 관리자가 확인하고 승인해 드려요</p>
+          <input class="l-inp" id="signupName" autocomplete="name" placeholder="이름" />
+          <input class="l-inp" id="signupPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="휴대폰 번호 (예: 010-1234-5678)" />
           <input
             class="l-inp"
             type="password"
             id="signupPw"
-            placeholder="비밀번호 (4자 이상)"
+            autocomplete="new-password"
+            placeholder="비밀번호 (6자 이상)"
           />
           <input
             class="l-inp"
             type="password"
             id="signupPw2"
+            autocomplete="new-password"
             placeholder="비밀번호 확인"
           />
+          <details class="signup-help">
+            <summary>회원가입 방법 보기</summary>
+            <ol>
+              <li>교회에서 사용하는 이름과 휴대폰 번호를 입력하세요.</li>
+              <li>로그인에 사용할 비밀번호를 만들고 한 번 더 입력하세요.</li>
+              <li>문자 인증이나 이메일 입력은 필요하지 않습니다.</li>
+              <li>가입 신청 뒤 관리자가 교인 여부를 확인하고 승인하면 로그인할 수 있어요.</li>
+            </ol>
+          </details>
           <div class="l-err" id="signupErr"></div>
           <button class="l-btn-main" style="margin-top: 8px" id="doSignupBtn">
             가입 신청
@@ -1886,7 +1897,7 @@
             </div>
           </div>
           <div class="ah-right">
-            <button class="ah-btn" id="settingsBtn">
+            <button class="ah-btn" id="settingsBtn" aria-label="알림함 열기">
               <svg
                 width="22"
                 height="22"
@@ -2240,6 +2251,18 @@
         </div>
       </div>
 
+      <section class="page" id="page-inbox">
+        <div class="page-hero"><h2>알림함</h2><p>교회의 새 소식을 확인하세요.</p></div>
+        <div class="section"><div class="card">
+          <details><summary>알림함 사용 방법</summary><ol>
+            <li>‘새 소식’이 붙은 항목은 아직 읽지 않은 알림입니다.</li>
+            <li>제목을 눌러 공지나 주보, 설교를 확인하세요.</li>
+            <li>모두 확인했다면 ‘모두 읽음’을 누르세요.</li>
+          </ol></details>
+          <button class="btn-o" id="inboxReadAll">모두 읽음</button>
+          <div id="inboxRows"></div>
+        </div></div>
+      </section>
       <div class="page" id="page-settings">
         <div class="page-hero">
           <h2>⚙️ 설정</h2>
@@ -2311,13 +2334,8 @@
         <div class="section">
           <div class="card" id="adminLoginCard">
             <div class="adm-sec-title">관리자 로그인</div>
-            <input
-              class="inp mb8"
-              type="password"
-              id="adminPw"
-              placeholder="관리자 비밀번호"
-            />
-            <button class="btn-p" id="adminLoginBtn">로그인</button>
+            <div class="adm-sec-title">교인 계정으로 로그인하면 관리자 권한이 자동 확인됩니다.</div>
+            <button class="btn-p" id="adminLoginBtn">관리자 화면 열기</button>
           </div>
           <div id="adminPanel" style="display: none">
             <nav class="admin-tabs" role="tablist" aria-label="관리자 메뉴">
@@ -2701,14 +2719,14 @@
       };
       firebase.initializeApp(fc);
       const db = firebase.database();
-
-      const ADMINS = ["church2025", "admin1234", "pastor0000"];
+      const sb = window.supabase.createClient(
+        "https://hbyhnviumalryrsarslq.supabase.co",
+        "sb_publishable_e7Tzxr929rJcc9wDWerHyw_xVxWm6-t",
+      );
       const CLOUD_NAME = "douvbmfa9";
       const UPLOAD_PRESET = "church-app";
       let isAdmin = false,
-        currentUser = null,
-        usersDB = {},
-        pendingDB = {};
+        currentUser = null;
 
       // ── 유틸 ──
       const $ = (id) => document.getElementById(id);
@@ -2752,23 +2770,22 @@
           String(m).padStart(2, "0")
         );
       }
-      function saveAL(u) {
-        try {
-          localStorage.setItem("seun_u", JSON.stringify(u));
-        } catch {}
-      }
       function clearAL() {
         try {
           localStorage.removeItem("seun_u");
         } catch {}
       }
-      function loadAL() {
-        try {
-          const d = localStorage.getItem("seun_u");
-          return d ? JSON.parse(d) : null;
-        } catch {
-          return null;
-        }
+      function toKoreanE164(value) {
+        let digits = String(value || "").replace(/\D/g, "");
+        if (digits.startsWith("82")) return "+" + digits;
+        if (digits.startsWith("0")) digits = "82" + digits.slice(1);
+        return "+" + digits;
+      }
+      function memberAuthEmail(phone) {
+        return "member+" + phone.replace(/\D/g, "") + "@members.jangyuseoeun.invalid";
+      }
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
       }
 
       // ── 페이지 이동 ──
@@ -2807,7 +2824,10 @@
       $("tab-bulletin").onclick = () => goPage("bulletin");
       $("tab-julife").onclick = () => goPage("julife");
       $("tab-more").onclick = () => goPage("more");
-      $("settingsBtn").onclick = () => goPage("settings");
+      $("settingsBtn").onclick = () => {
+        goPage("inbox");
+        renderInbox();
+      };
       $("userChip").onclick = () => goPage("settings");
       $("noticeMoreBtn").onclick = () => goPage("notice");
       $("homeGuideBtn").onclick = () => goPage("guide");
@@ -2894,81 +2914,74 @@
         $("churchInfo").style.display = "none";
         $("pendingCard").style.display = "none";
       }
-      function doLogin() {
-        const name = $("loginName").value.trim();
+      async function loadMemberProfile(user, showPending = true) {
+        const { data: member, error } = await sb.from("church_members")
+          .select("id,name,phone,approved,administrator,rejected_at")
+          .eq("id", user.id).maybeSingle();
+        if (error || !member) {
+          await sb.auth.signOut();
+          if (showPending) $("loginErr").textContent = "회원 정보를 확인할 수 없습니다. 교회 관리자에게 문의해 주세요.";
+          return false;
+        }
+        if (member.rejected_at) {
+          await sb.auth.signOut();
+          if (showPending) $("loginErr").textContent = "가입 신청이 승인되지 않았습니다. 교회 관리자에게 문의해 주세요.";
+          return false;
+        }
+        if (!member.approved) {
+          await sb.auth.signOut();
+          $("loginScreen").style.display = "block";
+          $("appScreen").style.display = "none";
+          $("loginCard").style.display = "none";
+          $("signupOpenBtn").style.display = "none";
+          $("loginDirectionsBtn").style.display = "none";
+          $("churchInfo").style.display = "none";
+          $("pendingCard").style.display = "block";
+          return false;
+        }
+        currentUser = { id: member.id, name: member.name, phone: member.phone, role: member.administrator ? "admin" : "user" };
+        isAdmin = !!member.administrator;
+        startApp();
+        return true;
+      }
+      async function doLogin() {
+        const loginId = $("loginName").value.trim();
         const pw = $("loginPw").value;
         const err = $("loginErr");
-        const auto = $("autoLoginCheck").checked;
-        if (!name || !pw) {
-          err.textContent = "이름과 비밀번호를 입력하세요";
-          return;
-        }
-        if (ADMINS.includes(pw)) {
-          currentUser = { name, role: "admin" };
-          if (auto) saveAL({ name, pw });
-          startApp();
-          return;
-        }
+        if (!loginId || !pw) { err.textContent = "휴대폰 번호와 비밀번호를 입력하세요"; return; }
         err.textContent = "확인 중...";
-        db.ref("users")
-          .get()
-          .then((snap) => {
-            const users = snap.val() || {};
-            const found = Object.values(users).find(
-              (u) => u.name === name && u.pw === pw,
-            );
-            if (found) {
-              usersDB = users;
-              currentUser = { name, role: "user" };
-              if (auto) saveAL({ name, pw });
-              startApp();
-              return;
-            }
-            db.ref("pending")
-              .get()
-              .then((psnap) => {
-                const pending = psnap.val() || {};
-                pendingDB = pending;
-                if (
-                  Object.values(pending).find(
-                    (u) => u.name === name && u.pw === pw,
-                  )
-                ) {
-                  err.textContent = "⏳ 아직 승인 대기 중이에요";
-                } else {
-                  err.textContent = "이름 또는 비밀번호가 맞지 않아요";
-                }
-              });
-          })
-          .catch(() => {
-            err.textContent = "네트워크 오류. 다시 시도해주세요.";
-          });
+        const credentials = loginId.includes("@")
+          ? { email: loginId, password: pw }
+          : { email: memberAuthEmail(toKoreanE164(loginId)), password: pw };
+        const { data, error } = await sb.auth.signInWithPassword(credentials);
+        if (error) { err.textContent = "휴대폰 번호(관리자는 이메일) 또는 비밀번호를 확인해 주세요."; return; }
+        err.textContent = "";
+        await loadMemberProfile(data.user);
       }
-      function doSignup() {
+      async function doSignup() {
         const name = $("signupName").value.trim();
+        const phone = toKoreanE164($("signupPhone").value);
+        const phoneDigits = phone.replace(/\D/g, "");
         const pw = $("signupPw").value;
         const pw2 = $("signupPw2").value;
         const err = $("signupErr");
-        if (!name || !pw) {
-          err.textContent = "이름과 비밀번호를 입력하세요";
+        if (!name || !$("signupPhone").value.trim() || !pw) { err.textContent = "이름, 휴대폰 번호, 비밀번호를 입력하세요"; return; }
+        if (!/^8210\d{8}$/.test(phoneDigits) && !/^82\d{9,10}$/.test(phoneDigits)) { err.textContent = "휴대폰 번호를 다시 확인해 주세요. 예: 010-1234-5678"; return; }
+        if (pw !== pw2) { err.textContent = "비밀번호가 일치하지 않아요"; return; }
+        if (pw.length < 6) { err.textContent = "비밀번호는 6자 이상이어야 해요"; return; }
+        err.textContent = "가입 신청 중...";
+        const { data, error } = await sb.auth.signUp({
+          email: memberAuthEmail(phone),
+          password: pw,
+          options: { data: { church_name: name, church_phone: phone } },
+        });
+        if (error) {
+          err.textContent = error.message.toLowerCase().includes("already")
+            ? "이미 가입된 번호입니다. 로그인해 주세요."
+            : "가입 신청에 실패했습니다. 휴대폰 번호를 확인해 주세요.";
           return;
         }
-        if (pw !== pw2) {
-          err.textContent = "비밀번호가 일치하지 않아요";
-          return;
-        }
-        if (pw.length < 4) {
-          err.textContent = "비밀번호는 4자 이상이어야 해요";
-          return;
-        }
-        if (
-          Object.values(usersDB).find((u) => u.name === name) ||
-          Object.values(pendingDB).find((u) => u.name === name)
-        ) {
-          err.textContent = "이미 존재하는 이름이에요";
-          return;
-        }
-        db.ref("pending").push({ name, pw, date: new Date().toISOString() });
+        if (data.session) await sb.auth.signOut();
         $("signupCard").style.display = "none";
         $("pendingCard").style.display = "block";
         showToast("🙏 가입 신청 완료!");
@@ -2978,9 +2991,11 @@
         $("appScreen").style.display = "block";
         $("userChip").textContent = currentUser.name.charAt(0);
         $("settingsUser").textContent = currentUser.name + "님, 안녕하세요! 🙏";
+        if (isAdmin) loadMemberAdminLists();
       }
       $("logoutBtn").onclick = () => {
         clearAL();
+        sb.auth.signOut();
         currentUser = null;
         $("loginScreen").style.display = "block";
         $("appScreen").style.display = "none";
@@ -2988,71 +3003,45 @@
         $("loginName").value = "";
         $("loginPw").value = "";
         $("loginErr").textContent = "";
-        $("autoLoginCheck").checked = false;
         goPage("home");
       };
 
-      // 자동 로그인
-      const saved = loadAL();
-      if (saved) {
-        if (ADMINS.includes(saved.pw)) {
-          currentUser = { name: saved.name, role: "admin" };
-          startApp();
-        } else {
-          db.ref("users")
-            .get()
-            .then((snap) => {
-              const u = snap.val() || {};
-              const f = Object.values(u).find(
-                (x) => x.name === saved.name && x.pw === saved.pw,
-              );
-              if (f && !currentUser) {
-                currentUser = { name: saved.name, role: "user" };
-                startApp();
-              }
-            });
-        }
-      }
+      // 이전 Firebase 로그인은 비밀번호를 브라우저에 저장했으므로 폐기하고 Supabase 세션만 복원합니다.
+      clearAL();
+      sb.auth.getSession().then(({ data: { session } }) => {
+        if (session?.user) loadMemberProfile(session.user, false);
+      });
 
       // ── Firebase DB 리스너 ──
-      db.ref("users").on("value", (snap) => {
-        usersDB = snap.val() || {};
-        const el = $("userListAdmin");
-        if (el)
-          el.innerHTML =
-            Object.entries(usersDB)
-              .map(
-                ([id, u]) =>
-                  `<div class="adm-item"><span>✅ ${u.name}</span><button class="btn-del" onclick="db.ref('users/${id}').remove()">삭제</button></div>`,
-              )
-              .join("") || '<div class="empty2">없음</div>';
-      });
-      db.ref("pending").on("value", (snap) => {
-        pendingDB = snap.val() || {};
-        const el = $("pendingListAdmin");
-        if (!el) return;
-        const items = Object.entries(pendingDB);
-        el.innerHTML = items.length
-          ? items
-              .map(
-                ([id, u]) =>
-                  `<div class="adm-item"><span>⏳ ${u.name}</span><div style="display:flex;gap:6px"><button class="tag-ans" onclick="approveUser('${id}')">승인</button><button class="btn-del" onclick="db.ref('pending/${id}').remove()">거절</button></div></div>`,
-              )
-              .join("")
-          : '<div class="empty2">대기 없음</div>';
-      });
-      function approveUser(id) {
+      async function loadMemberAdminLists() {
         if (!isAdmin) return;
-        const u = pendingDB[id];
-        if (!u) return;
-        db.ref("users").push({
-          name: u.name,
-          pw: u.pw,
-          date: new Date().toISOString(),
-        });
-        db.ref("pending/" + id).remove();
-        showToast("✅ " + u.name + "님 승인!");
+        const { data, error } = await sb.from("church_members")
+          .select("id,name,phone,approved,administrator,rejected_at,requested_at")
+          .order("requested_at", { ascending: false });
+        if (error) { showToast("교인 목록을 불러오지 못했습니다."); return; }
+        const pending = (data || []).filter((m) => !m.approved && !m.rejected_at);
+        const approved = (data || []).filter((m) => m.approved && !m.administrator);
+        $("pendingListAdmin").innerHTML = pending.map((m) =>
+          `<div class="adm-item"><span>⏳ ${escapeHtml(m.name)} · ${escapeHtml(m.phone || "번호 미등록")}</span><div style="display:flex;gap:6px"><button class="tag-ans" onclick="reviewMember('${m.id}',true)">승인</button><button class="btn-del" onclick="reviewMember('${m.id}',false)">반려</button></div></div>`
+        ).join("") || '<div class="empty2">대기 없음</div>';
+        $("userListAdmin").innerHTML = approved.map((m) =>
+          `<div class="adm-item"><span>✅ ${escapeHtml(m.name)} · ${escapeHtml(m.phone || "번호 미등록")}</span><button class="btn-del" onclick="revokeMember('${m.id}')">승인 취소</button></div>`
+        ).join("") || '<div class="empty2">없음</div>';
       }
+      window.reviewMember = async (id, approve) => {
+        if (!isAdmin) return;
+        const { error } = await sb.from("church_members").update({ approved: approve, rejected_at: approve ? null : new Date().toISOString() }).eq("id", id);
+        if (error) { showToast("처리하지 못했습니다. 관리자 권한을 확인해 주세요."); return; }
+        await loadMemberAdminLists();
+        showToast(approve ? "✅ 가입을 승인했습니다." : "가입 신청을 반려했습니다.");
+      };
+      window.revokeMember = async (id) => {
+        if (!isAdmin) return;
+        const { error } = await sb.from("church_members").update({ approved: false, rejected_at: new Date().toISOString() }).eq("id", id);
+        if (error) { showToast("승인을 취소하지 못했습니다."); return; }
+        await loadMemberAdminLists();
+        showToast("승인을 취소했습니다.");
+      };
 
       // ── 날짜 ──
       const now = new Date();
@@ -3169,7 +3158,43 @@
         showToast("✅ 공지 등록!");
       };
       let _nd = {};
+      const inboxSources = new Map();
+      function renderInbox(markAll = false) {
+        if (!currentUser) return;
+        const key = "church-inbox:" + (currentUser.id || currentUser.name);
+        let read;
+        try { read = new Set(JSON.parse(localStorage.getItem(key) || "[]")); }
+        catch { read = new Set(); }
+        const list = $("inboxRows");
+        list.replaceChildren();
+        const entries = Array.from(inboxSources.values()).flat()
+          .sort((a, b) => String(b.item.date || "").localeCompare(String(a.item.date || "")) || b.id.localeCompare(a.id));
+        for (const {group, id, item} of entries) {
+          const token = group + ":" + id;
+          if (markAll) read.add(token);
+          const row = document.createElement("button");
+          row.className = "btn-o";
+          const category = {notice:"공지", bulletin:"주보", sermon:"설교"}[group];
+          row.textContent = (read.has(token) ? "" : "● 새 소식 · ") + category + " · " + (item.title || item.date || category);
+          row.onclick = () => {
+            read.add(token);
+            localStorage.setItem(key, JSON.stringify([...read]));
+            goPage(group);
+            if (group === "notice") openNotice(id);
+            if (group === "bulletin") {
+              $("bulletinDateSelect").value = localDateValue(item.date);
+              renderDateDoc("bulletin");
+            }
+          };
+          list.append(row);
+        }
+        if (!entries.length) list.textContent = "새 알림이 없습니다.";
+        if (markAll) localStorage.setItem(key, JSON.stringify([...read]));
+      }
+      $("inboxReadAll").onclick = () => renderInbox(true);
       db.ref("notices").on("value", (snap) => {
+        inboxSources.set("notice", Object.entries(snap.val() || {}).map(([id, item]) => ({group:"notice", id, item})));
+        if ($("page-inbox").classList.contains("active")) renderInbox();
         _nd = snap.val() || {};
         const items = Object.entries(_nd).reverse();
         const tags = [
@@ -3504,6 +3529,8 @@
         }
       };
       db.ref("bulletins").on("value", (snap) => {
+        inboxSources.set("bulletin", Object.entries(snap.val() || {}).map(([id, item]) => ({group:"bulletin", id, item})));
+        if ($("page-inbox").classList.contains("active")) renderInbox();
         const data = snap.val() || {};
         const items = Object.entries(data).sort((a,b) => String(b[1].date || "").localeCompare(String(a[1].date || "")));
         dateDocs.bulletin = items.map(([id, item]) => ({id, item}));
@@ -3674,6 +3701,8 @@
         return m ? m[1] : null;
       }
       db.ref("sermons").on("value", (snap) => {
+        inboxSources.set("sermon", Object.entries(snap.val() || {}).map(([id, item]) => ({group:"sermon", id, item})));
+        if ($("page-inbox").classList.contains("active")) renderInbox();
         const data = snap.val() || {};
         const items = Object.entries(data).reverse().slice(0, 6);
         $("sermonList").innerHTML = items.length
@@ -3901,21 +3930,19 @@
 
       // ── 관리자 ──
       $("adminLoginBtn").onclick = () => {
-        const pw = $("adminPw").value;
-        if (ADMINS.includes(pw)) {
+        if (isAdmin && currentUser?.role === "admin") {
           isAdmin = true;
           $("adminLoginCard").style.display = "none";
           $("adminPanel").style.display = "block";
           setAdminModule("bulletins");
-          showToast("✅ 관리자 로그인!");
-        } else showToast("❌ 비밀번호 오류");
+          loadMemberAdminLists();
+          showToast("✅ 관리자 화면을 열었습니다.");
+        } else showToast("관리자 승인 계정으로 로그인해 주세요.");
       };
       $("adminLogoutBtn").onclick = () => {
-        isAdmin = false;
         $("adminLoginCard").style.display = "block";
         $("adminPanel").style.display = "none";
-        $("adminPw").value = "";
-        showToast("로그아웃");
+        showToast("관리자 화면을 닫았습니다.");
       };
     </script>
   </body>
