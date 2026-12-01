@@ -1659,7 +1659,41 @@
 
     </style>
   <link rel="stylesheet" href="church-mobile.css">
-  </head>
+  <style>
+#loginScreen .card{background:#fff;border-radius:19px;border:1px solid #dce5f2;box-shadow:0 8px 26px #14264b10;padding:21px;margin-bottom:12px}
+#loginScreen .card h2{font-size:19px;margin:0 0 4px}
+#loginScreen .sub{color:var(--sub);font-size:12px;margin:0 0 15px}
+#loginScreen .input{width:100%;height:46px;padding:0 13px;background:#f8fafd;border:1.5px solid #dce5f2;border-radius:12px;font:inherit;font-size:14px;margin:0 0 10px}
+#loginScreen .auto{display:flex;align-items:center;gap:8px;font-size:12px;color:#64738f;margin:2px 0 5px}
+#loginScreen .auto input{accent-color:var(--blue);width:17px;height:17px}
+#loginScreen .main{height:47px;width:100%;border:0;border-radius:12px;background:linear-gradient(135deg,#0f2a5e,#1a56db);color:#fff;font:700 15px inherit;cursor:pointer;margin:10px 0}
+#loginScreen .outline{height:46px;width:100%;border:2px solid var(--blue);border-radius:12px;background:white;color:var(--blue);font:700 14px inherit;cursor:pointer;margin:0 0 9px}
+#loginScreen .signup-guide{margin-top:13px;padding:14px;background:#f5f8fd;border:1px solid #e1e9f4;border-radius:13px}
+#loginScreen .signup-guide h3{margin:0 0 9px;font-size:14px}
+#loginScreen .signup-step{display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-size:11px;line-height:1.45;color:#445675}
+#loginScreen .signup-step i{font-style:normal;flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1766e9;color:white;font-weight:800;font-size:10px}
+#loginScreen .status{padding:12px;border-radius:11px;background:#fff7e9;color:#8e610e;font-size:12px;line-height:1.6;margin:12px 0}
+#loginScreen .back{border:0;background:none;color:var(--blue);font:700 13px inherit;cursor:pointer;padding:10px 0}
+#loginScreen{background:#dcebfa url(church-meadow.webp) center top/100% 100% no-repeat}
+#loginScreen .ls-header{height:142px;padding:34px 20px;background:transparent;max-width:440px;margin:auto}
+#loginScreen .ls-header::before{display:none}
+#loginScreen .ls-logo,#loginScreen .ls-logo img{width:60px;height:60px;background:transparent;box-shadow:none;border:0}
+#loginScreen .ls-name{color:#102b56;text-shadow:0 1px 6px white}
+#loginScreen .ls-body{max-width:440px;padding:12px 14px 40px}
+#loginScreen .ls-card,#loginScreen .card{padding:18px;border-radius:19px}
+#loginScreen .intro-card{background:#ffffffed;padding:16px 18px}
+#loginScreen .intro-key{display:inline-block}
+#loginScreen .main,#loginScreen .outline{font-family:inherit;font-size:15px;font-weight:700}
+#loginScreen .l-err:empty{display:none}
+#page-inbox{min-height:100svh;padding:16px 14px 95px;background:#e7f3ff url(church-meadow.webp) center top/cover}
+#page-inbox .page-hero{border-radius:18px;background:linear-gradient(120deg,#123578,#2560ca);padding:18px}
+#page-inbox .section{padding:12px 0}
+#page-inbox .card{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:15px}
+#page-inbox details[open],#inboxRows{grid-column:1/-1}
+#page-inbox details ol{padding:12px 18px;line-height:1.7}
+#page-inbox summary,#inboxReadAll{font:inherit;font-size:14px;color:#1959c6;cursor:pointer}
+#inboxRows button{display:block;width:100%;text-align:left;border:0;border-top:1px solid #dce5f2;border-radius:0;padding:16px 6px;background:white}
+</style></head>
   <body>
     <!-- 로그인 -->
     <div id="loginScreen">
@@ -1667,7 +1701,7 @@
         <div class="ls-logo-wrap">
           <div class="ls-logo">
             <img
-              src="https://raw.githubusercontent.com/91hanskim-collab/004_church-web/main/logo.png"
+              alt="장유서은교회" src="church-mark.png"
               onerror="this.style.display = 'none'"
             />
           </div>
@@ -1688,7 +1722,7 @@
             id="loginPw"
             placeholder="비밀번호"
           />
-          <div class="auto-login-row">이 기기에서는 로그인 상태가 유지됩니다.</div>
+          <label class="auto"><input id="rememberLogin" type="checkbox">자동 로그인</label>
           <div class="l-err" id="loginErr"></div>
           <button class="l-btn-main" style="margin-top: 16px" id="loginBtn">
             로그인
@@ -1706,41 +1740,8 @@
           </div>
           <button class="l-btn-sub" id="loginDirectionsBackBtn">← 로그인 화면으로</button>
         </div>
-        <div class="ls-card" id="signupCard" style="display: none">
-          <h2>회원가입</h2>
-          <p>가입 후 관리자가 확인하고 승인해 드려요</p>
-          <input class="l-inp" id="signupName" autocomplete="name" placeholder="이름" />
-          <input class="l-inp" id="signupPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="휴대폰 번호 (예: 010-1234-5678)" />
-          <input
-            class="l-inp"
-            type="password"
-            id="signupPw"
-            autocomplete="new-password"
-            placeholder="비밀번호 (6자 이상)"
-          />
-          <input
-            class="l-inp"
-            type="password"
-            id="signupPw2"
-            autocomplete="new-password"
-            placeholder="비밀번호 확인"
-          />
-          <details class="signup-help">
-            <summary>회원가입 방법 보기</summary>
-            <ol>
-              <li>교회에서 사용하는 이름과 휴대폰 번호를 입력하세요.</li>
-              <li>로그인에 사용할 비밀번호를 만들고 한 번 더 입력하세요.</li>
-              <li>문자 인증이나 이메일 입력은 필요하지 않습니다.</li>
-              <li>가입 신청 뒤 관리자가 교인 여부를 확인하고 승인하면 로그인할 수 있어요.</li>
-            </ol>
-          </details>
-          <div class="l-err" id="signupErr"></div>
-          <button class="l-btn-main" style="margin-top: 8px" id="doSignupBtn">
-            가입 신청
-          </button>
-          <button class="l-btn-sub" id="backToLoginBtn">← 로그인으로</button>
-        </div>
-        <div class="ls-card" id="pendingCard" style="display: none">
+        <section id="signupCard" style="display:none"><button class="back" id="backToLoginBtn">← 로그인으로</button><div class="card"><h2>회원가입</h2><p class="sub">교회 앱 이용을 위해 가입을 신청해 주세요</p><input class="input" id="signupName" maxlength="60" placeholder="이름">
+<input class="input" id="signupPhone" type="tel" placeholder="휴대폰 번호 (로그인 아이디)"><input class="input" type="password" id="signupPw" placeholder="비밀번호 (6자 이상)"><input class="input" type="password" id="signupPw2" placeholder="비밀번호 확인"><input class="input" id="contactEmail" type="email" placeholder="이메일 (선택 사항)"><details><summary>개인정보 안내</summary><p>이름과 휴대폰 번호는 가입 승인과 로그인에 사용합니다. 이메일은 선택 사항입니다.</p></details><label class="auto"><input id="privacyRead" type="checkbox">개인정보 안내를 확인했습니다</label><div id="signupErr" role="status" class="l-err"></div><button class="main" id="doSignupBtn">가입 신청</button><button class="outline" id="openSignupHelp">❔ 회원가입 방법 보기</button><div class="status">문자 인증은 하지 않습니다. 관리자가 성도 여부를 확인하고 승인한 뒤 앱을 이용할 수 있어요.</div></div></section><section id="signupHelp" style="display:none"><button class="back" data-show="signup">← 회원가입으로</button><div class="card"><h2>회원가입 방법</h2><p class="sub">천천히 하나씩 입력하시면 됩니다</p><div class="signup-guide"><div class="signup-step"><i>1</i><span><b>이름</b>을 적어 주세요. 관리자가 성도 여부를 확인하며, 앱에도 이 이름이 표시됩니다.</span></div><div class="signup-step"><i>2</i><span><b>휴대폰 번호</b>를 입력하세요. 로그인할 때 아이디로 사용하며, 문자 인증은 하지 않습니다.</span></div><div class="signup-step"><i>3</i><span>비밀번호를 정해 주세요. 이메일은 선택 사항이라 입력하지 않아도 가입할 수 있습니다.</span></div><div class="signup-step"><i>4</i><span><b>가입 신청</b>을 누르면 관리자 확인을 기다립니다. 승인 전에는 로그인할 수 없습니다.</span></div></div><div class="status">가입 신청 후 승인이 늦어지면 교회 관리자에게 문의해 주세요. 비밀번호는 다른 사람에게 알려주지 마세요.</div><button class="main" data-show="signup">회원가입 화면으로</button></div></section><div class="ls-card" id="pendingCard" style="display: none">
           <div class="pending-box">
             <div class="pi">⏳</div>
             <h3>승인 대기 중</h3>
@@ -2252,9 +2253,9 @@
       </div>
 
       <section class="page" id="page-inbox">
-        <div class="page-hero"><h2>알림함</h2><p>교회의 새 소식을 확인하세요.</p></div>
+        <div class="page-hero"><h2>🔔 알림</h2><p>교회의 새 소식을 확인하세요.</p></div>
         <div class="section"><div class="card">
-          <details><summary>알림함 사용 방법</summary><ol>
+          <h3>최근 알림</h3><details><summary>사용 방법</summary><ol>
             <li>‘새 소식’이 붙은 항목은 아직 읽지 않은 알림입니다.</li>
             <li>제목을 눌러 공지나 주보, 설교를 확인하세요.</li>
             <li>모두 확인했다면 ‘모두 읽음’을 누르세요.</li>
@@ -2719,9 +2720,19 @@
       };
       firebase.initializeApp(fc);
       const db = firebase.database();
+      const memberSessionStorage = {
+        getItem(key) { return sessionStorage.getItem(key) ?? localStorage.getItem(key); },
+        setItem(key, value) {
+          const persistent = localStorage.getItem("church-remember") === "yes";
+          (persistent ? sessionStorage : localStorage).removeItem(key);
+          (persistent ? localStorage : sessionStorage).setItem(key, value);
+        },
+        removeItem(key) { sessionStorage.removeItem(key); localStorage.removeItem(key); }
+      };
       const sb = window.supabase.createClient(
         "https://hbyhnviumalryrsarslq.supabase.co",
         "sb_publishable_e7Tzxr929rJcc9wDWerHyw_xVxWm6-t",
+        { auth: { storage: memberSessionStorage } },
       );
       const CLOUD_NAME = "douvbmfa9";
       const UPLOAD_PRESET = "church-app";
@@ -2896,7 +2907,14 @@
       $("backToLoginBtn").onclick = showLoginPage;
       $("pendingBackBtn").onclick = showLoginPage;
 
+      $("openSignupHelp").onclick = () => {
+        $("signupCard").style.display = "none";
+        $("signupHelp").style.display = "block";
+        $("loginScreen").scrollTop = 0;
+      };
+      $("signupHelp").querySelectorAll("button").forEach(button => button.onclick = showSignup);
       function showLoginPage() {
+        $("signupHelp").style.display = "none";
         $("loginCard").style.display = "block";
         $("signupOpenBtn").style.display = "block";
         $("loginDirections").style.display = "none";
@@ -2906,6 +2924,7 @@
         $("pendingCard").style.display = "none";
       }
       function showSignup() {
+        $("signupHelp").style.display = "none";
         $("signupCard").style.display = "block";
         $("loginDirections").style.display = "none";
         $("loginDirectionsBtn").style.display = "none";
@@ -2950,6 +2969,7 @@
         const err = $("loginErr");
         if (!loginId || !pw) { err.textContent = "휴대폰 번호와 비밀번호를 입력하세요"; return; }
         err.textContent = "확인 중...";
+        localStorage.setItem("church-remember", $("rememberLogin").checked ? "yes" : "no");
         const credentials = loginId.includes("@")
           ? { email: loginId, password: pw }
           : { email: memberAuthEmail(toKoreanE164(loginId)), password: pw };
@@ -2969,11 +2989,13 @@
         if (!/^8210\d{8}$/.test(phoneDigits) && !/^82\d{9,10}$/.test(phoneDigits)) { err.textContent = "휴대폰 번호를 다시 확인해 주세요. 예: 010-1234-5678"; return; }
         if (pw !== pw2) { err.textContent = "비밀번호가 일치하지 않아요"; return; }
         if (pw.length < 6) { err.textContent = "비밀번호는 6자 이상이어야 해요"; return; }
+        if (!$("privacyRead").checked) { err.textContent = "개인정보 안내를 확인해 주세요."; return; }
+        if (!$("contactEmail").reportValidity()) return;
         err.textContent = "가입 신청 중...";
         const { data, error } = await sb.auth.signUp({
           email: memberAuthEmail(phone),
           password: pw,
-          options: { data: { church_name: name, church_phone: phone } },
+          options: { data: { church_name: name, church_phone: phone, contact_email: $("contactEmail").value.trim() || null } },
         });
         if (error) {
           err.textContent = error.message.toLowerCase().includes("already")
