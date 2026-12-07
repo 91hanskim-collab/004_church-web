@@ -3552,45 +3552,30 @@
           return;
         }
         const title = escapeHtml(match.item.title || (isBulletin ? "주보" : "주생"));
-        const url = /^https:\/\//i.test(match.item.pdfUrl || "") ? escapeHtml(match.item.pdfUrl) : "";
+        const originalUrl = match.item.pdfUrl || "";
+        const recovered = originalUrl.includes("/r6mvspncdwucyo2kx5pg.pdf");
+        const url = recovered ? "./recovered/bulletin-2026-12-06.pdf" : (/^https:\/\//i.test(originalUrl) ? escapeHtml(originalUrl) : "");
         const label = isBulletin ? "주보 PDF 열기" : "주생 PDF 열기";
-        target.innerHTML = `<div class="date-doc-title">${title}</div><div class="date-doc-meta">${chosen} · 👁 ${Number(match.item.views || 0)}회</div>${url ? `<a class="date-doc-open" href="${url}" target="_blank" rel="noopener">📄 ${label}</a>` : '<div class="empty2">PDF 주소를 확인할 수 없습니다.</div>'}`;
+        target.innerHTML = `<div class="date-doc-title">${title}</div><div class="date-doc-meta">${chosen} · 👁 ${Number(match.item.views || 0)}회</div>${url ? `<div class="pdf-preview">${recovered ? '<img src="./recovered/bulletin-2026-12-06.jpg" alt="주보 첫 페이지 미리보기" style="width:100%;height:auto">' : '<iframe title="PDF 미리보기" src="' + url + '" style="width:100%;height:480px;border:0"></iframe>'}</div><a class="date-doc-open" href="${url}" target="_blank" rel="noopener">📄 ${label}</a><a class="date-doc-open" href="${url}" download>⬇ PDF 다운로드</a>` : '<div class="empty2">PDF 주소를 확인할 수 없습니다.</div>'}`;
+
       }
 
       // ── Cloudinary PDF 업로드 ──
-      function uploadPdf(file, progressId, fillId, textId) {
-        return new Promise((resolve, reject) => {
-          const fd = new FormData();
-          fd.append("file", file);
-          fd.append("upload_preset", UPLOAD_PRESET);
-          const pw = $(progressId),
-            pf = $(fillId),
-            pt = $(textId);
-          if (pw) pw.style.display = "block";
-          const xhr = new XMLHttpRequest();
-          xhr.open(
-            "POST",
-            "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/auto/upload",
-          );
-          xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable) {
-              const p = Math.round((e.loaded / e.total) * 100);
-              if (pf) pf.style.width = p + "%";
-              if (pt) pt.textContent = "업로드 중... " + p + "%";
-            }
-          };
-          xhr.onload = () => {
-            if (pw) pw.style.display = "none";
-            xhr.status === 200
-              ? resolve(JSON.parse(xhr.responseText).secure_url)
-              : reject(new Error("실패"));
-          };
-          xhr.onerror = () => {
-            if (pw) pw.style.display = "none";
-            reject(new Error("오류"));
-          };
-          xhr.send(fd);
-        });
+      async function uploadPdf(file, progressId, fillId, textId) {
+        const progress = $(progressId);
+        if (progress) progress.style.display = "block";
+        if ($(textId)) $(textId).textContent = "PDF 저장 중...";
+        try {
+          if (!isAdmin) throw new Error("관리자 계정으로 로그인해 주세요.");
+          if (!(await file.slice(0,5).text()).startsWith("%PDF-")) throw new Error("올바른 PDF 파일을 선택해 주세요.");
+          const path = "pdf/" + crypto.randomUUID() + ".pdf";
+          const {error} = await sb.storage.from("church-content").upload(path,file,{contentType:"application/pdf",upsert:false});
+          if (error) throw error;
+          if ($(fillId)) $(fillId).style.width = "100%";
+          return sb.storage.from("church-content").getPublicUrl(path).data.publicUrl;
+        } finally {
+          if (progress) progress.style.display = "none";
+        }
       }
 
       // 이미지 Base64
@@ -3845,9 +3830,18 @@
         $("sermonUrl").value = "";
         showToast("✅ 영상 등록!");
       };
-      function getVid(u) {
-        const m = (u || "").match(/(?:v=|youtu\.be\/)([^&\s]+)/);
-        return m ? m[1] : null;
+      function getVid(value) {
+        try {
+          const url = new URL(value);
+          const host = url.hostname.replace(/^www\.|^m\./g, "");
+          let id = null;
+          if (host === "youtu.be") id = url.pathname.split("/")[1];
+          if (host === "youtube.com" || host === "youtube-nocookie.com") {
+            id = url.searchParams.get("v");
+            if (!id && /^\/(live|shorts|embed)\//.test(url.pathname)) id = url.pathname.split("/")[2];
+          }
+          return /^[A-Za-z0-9_-]{11}$/.test(id || "") ? id : null;
+        } catch { return null; }
       }
       db.ref("sermons").on("value", (snap) => {
         updateInboxSource("sermon", Object.entries(snap.val() || {}).map(([id, item]) => ({group:"sermon", id, item})));
