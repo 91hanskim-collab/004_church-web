@@ -334,6 +334,7 @@
         gap: 8px;
       }
       .ah-btn {
+        position: relative;
         width: 38px;
         height: 38px;
         background: var(--bg);
@@ -343,6 +344,25 @@
         display: flex;
         align-items: center;
         justify-content: center;
+      }
+      .ah-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #fff;
+        border-radius: 999px;
+        background: #e11d48;
+        color: #fff;
+        font-size: 10px;
+        line-height: 1;
+        font-weight: 900;
       }
       .ah-user {
         background: linear-gradient(135deg, #0f2a5e, #1a56db);
@@ -1618,7 +1638,7 @@
       #appScreen:has(#page-home.active) .app-header-top { padding: 12px 22px 8px; }
       #appScreen:has(#page-home.active) .ah-logo { width: 48px; height: 48px; background: transparent; border: 0; border-radius: 0; }
       #appScreen:has(#page-home.active) .ah-logo img { width: 48px; height: 48px; mix-blend-mode: multiply; }
-      #appScreen:has(#page-home.active) .ah-btn { display: none; }
+      #appScreen:has(#page-home.active) .ah-btn { display: flex; }
       #page-home { min-height: calc(100vh - 65px); padding-bottom: calc(100px + env(safe-area-inset-bottom)); background: transparent; }
       #page-home .section { padding: 70px 18px 0; }
       #page-home .home-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; padding: 8px 2px 12px; color:#102b58; }
@@ -1962,7 +1982,7 @@
             </div>
           </div>
           <div class="ah-right">
-            <button class="ah-btn" id="settingsBtn" aria-label="알림함 열기">
+            <button class="ah-btn" id="settingsBtn" aria-label="알림함 열기" title="알림함 열기">
               <svg
                 width="22"
                 height="22"
@@ -3071,6 +3091,7 @@
         $("appScreen").style.display = "block";
         $("userChip").textContent = currentUser.name.charAt(0);
         $("settingsUser").textContent = currentUser.name + "님, 안녕하세요! 🙏";
+        updateBellUnread();
         if (isAdmin) loadMemberAdminLists();
         if (new URL(location.href).searchParams.has("alert")) { goPage("inbox"); showInboxScreen("inbox"); }
       }
@@ -3243,6 +3264,33 @@
       };
       let _nd = {};
       const inboxSources = new Map();
+      function updateBellUnread() {
+        const button = $("settingsBtn");
+        if (!button) return;
+        const badge = button.querySelector(".ah-badge");
+        if (!currentUser) {
+          if (badge) badge.remove();
+          button.setAttribute("aria-label", "알림함 열기");
+          button.title = "알림함 열기";
+          return;
+        }
+        const key = "church-inbox:" + (currentUser.id || currentUser.name);
+        let read;
+        try { read = new Set(JSON.parse(localStorage.getItem(key) || "[]")); }
+        catch { read = new Set(); }
+        const unread = Array.from(inboxSources.values()).flat()
+          .filter(({group,id}) => !read.has(group + ":" + id)).length;
+        if (unread) {
+          const marker = badge || document.createElement("span");
+          marker.className = "ah-badge";
+          marker.textContent = unread > 99 ? "99+" : String(unread);
+          marker.setAttribute("aria-hidden", "true");
+          if (!badge) button.append(marker);
+        } else if (badge) badge.remove();
+        const label = unread ? `알림함 열기, 읽지 않은 알림 ${unread}개` : "알림함 열기, 새 알림 없음";
+        button.setAttribute("aria-label", label);
+        button.title = label;
+      }
       function renderInbox(markAll = false) {
         if (!currentUser) return;
         const key = "church-inbox:" + (currentUser.id || currentUser.name);
@@ -3273,6 +3321,7 @@
           row.onclick = () => {
             read.add(token);
             localStorage.setItem(key, JSON.stringify([...read]));
+            updateBellUnread();
             $("msgTitle").textContent = item.title || category;
             $("msgCategory").textContent = category;
             $("msgDate").textContent = item.date || "";
@@ -3291,6 +3340,7 @@
         }
         if (!entries.length) list.textContent = "새 알림이 없습니다.";
         if (markAll) localStorage.setItem(key, JSON.stringify([...read]));
+        updateBellUnread();
         const link = new URL(location.href);
         const alertId = link.searchParams.get("alert");
         const selected = alertId && [...list.children].find(el => el.dataset.alert === alertId);
@@ -3380,7 +3430,7 @@
           showToast("등록 완료 · 알림 전송 " + result.sent + "/" + result.total + "대");
         } catch { showToast("게시물은 등록됐지만 알림 발송에 실패했습니다."); }
       }
-      function updateInboxSource(group,entries) { inboxSources.set(group,entries); }
+      function updateInboxSource(group,entries) { inboxSources.set(group,entries); updateBellUnread(); }
       $("readall").onclick = () => renderInbox(true);
       db.ref("notices").on("value", (snap) => {
         updateInboxSource("notice", Object.entries(snap.val() || {}).map(([id, item]) => ({group:"notice", id, item})));
