@@ -1756,7 +1756,8 @@
 #loginCard .l-inp {box-sizing:border-box;width:100%;height:46px;margin:0 0 10px;padding:0 13px;background:#f8fafd;border:1.5px solid #dfe7f4;border-radius:12px}
 #loginCard .l-btn-main,#signupOpenBtn,#loginDirectionsBtn {width:100%;min-height:46px;border-radius:12px}
 #signupOpenBtn,#loginDirectionsBtn {background:white;color:#1765e8;border:2px solid #1765e8}
-</style></head>
+</style><link rel="manifest" href="./church.webmanifest">
+</head>
   <body>
     <!-- 로그인 -->
     <div id="loginScreen">
@@ -2319,7 +2320,7 @@
 <section class="screen active" id="inbox"><div class="hero"><h2>🔔 알림</h2><p>교회 새 소식을 여기에서 확인하세요.</p></div><div class="toolbar"><b>최근 알림</b><div class="tool-actions"><button class="helpbtn" data-screen="guide">사용 방법</button><button class="readall" id="readall">모두 읽음</button></div></div><div class="panel" id="inboxRows"></div><div class="info">알림을 누르면 관련 공지나 주보 화면으로 이동합니다.</div><button class="primary" data-screen="settings">휴대폰 알림 설정</button></section>
 <section class="screen" id="guide"><button class="back" data-screen="inbox">← 알림함으로</button><article class="detail"><span class="tag">쉬운 안내</span><h2>알림함 사용 방법</h2><p>새 소식을 확인하고 휴대폰 알림을 설정하는 방법을 안내합니다.</p><div class="signup-guide"><div class="signup-step"><i>1</i><span>알림 제목을 누르면 공지나 주보 내용을 볼 수 있어요.</span></div><div class="signup-step"><i>2</i><span>제목 옆 파란 점은 아직 읽지 않은 알림입니다.</span></div><div class="signup-step"><i>3</i><span><b>모두 읽음</b>을 누르면 파란 점이 사라져 읽은 알림으로 표시됩니다.</span></div><div class="signup-step"><i>4</i><span>휴대폰으로 알림을 받으려면 <b>휴대폰 알림 설정</b>을 누르고 알림을 허용하세요.</span></div></div><div class="status">알림을 꺼 두어도 앱 안의 알림함에서 새 소식을 확인할 수 있습니다. 아이폰은 교회 앱을 홈 화면에 추가해야 푸시 알림 설정이 가능합니다.</div><button class="primary" data-screen="inbox">알림함으로 돌아가기</button></article></section>
 <section class="screen" id="detail"><button class="back" data-screen="inbox">← 알림 목록</button><article class="detail"><span class="tag" id="msgCategory"></span><h2 id="msgTitle"></h2><div class="date" id="msgDate"></div><p id="msgBody"></p><button class="primary" id="msgOpen">관련 화면 열기</button></article></section>
-<section class="screen" id="settings"><button class="back" data-screen="inbox">← 알림 목록</button><div class="settingtop"><h2>알림 설정</h2><span class="systembadge" id="permission">알림 꺼짐</span></div><article class="push-card"><h3>휴대폰 푸시 알림</h3><p>교회 앱을 열어 둔 동안 새로 등록된 소식을 기기 알림으로 받습니다. 알림은 원하실 때 켜고 끌 수 있습니다.</p><div class="enable"><span class="bellbig">🔔</span><div class="enabletext"><b>휴대폰 알림 받기</b><small>기기 알림 권한을 요청합니다</small></div><button class="toggle" id="master" aria-label="휴대폰 알림 받기"></button></div></article><article class="push-card"><h3>받을 알림 고르기</h3><div class="category"><span>교회 공지<small>중요한 안내와 새 소식</small></span><button class="toggle on" aria-label="교회 공지"></button></div><div class="category"><span>주보<small>새 주보가 등록되면 알려드려요</small></span><button class="toggle on" aria-label="주보"></button></div><div class="category"><span>설교 영상<small>새 설교 영상이 올라오면 알려드려요</small></span><button class="toggle" aria-label="설교 영상"></button></div></article><p class="note">아이폰은 교회 앱을 홈 화면에 추가한 뒤 알림을 허용해야 합니다. 휴대폰 설정에서도 알림을 다시 켜거나 끌 수 있어요.</p><button class="primary" id="save">설정 저장</button></section></section>
+<section class="screen" id="settings"><button class="back" data-screen="inbox">← 알림 목록</button><div class="settingtop"><h2>알림 설정</h2><span class="systembadge" id="permission">알림 꺼짐</span></div><article class="push-card"><h3>휴대폰 푸시 알림</h3><p>앱을 닫아도 선택한 교회 소식을 받을 수 있습니다. 알림은 원하실 때 켜고 끌 수 있습니다.</p><div class="enable"><span class="bellbig">🔔</span><div class="enabletext"><b>휴대폰 알림 받기</b><small>기기 알림 권한을 요청합니다</small></div><button class="toggle" id="master" aria-label="휴대폰 알림 받기"></button></div></article><article class="push-card"><h3>받을 알림 고르기</h3><div class="category"><span>교회 공지<small>중요한 안내와 새 소식</small></span><button class="toggle on" aria-label="교회 공지"></button></div><div class="category"><span>주보<small>새 주보가 등록되면 알려드려요</small></span><button class="toggle on" aria-label="주보"></button></div><div class="category"><span>설교 영상<small>새 설교 영상이 올라오면 알려드려요</small></span><button class="toggle" aria-label="설교 영상"></button></div></article><p class="note">아이폰은 Safari에서 홈 화면에 추가한 뒤, 홈 화면 아이콘으로 열어 주세요. 안드로이드는 Chrome에서 알림을 허용해 주세요. 휴대폰 설정에서도 알림을 다시 켜거나 끌 수 있어요.</p><button class="primary" id="save">설정 저장</button></section></section>
       <div class="page" id="page-settings">
         <div class="page-hero">
           <h2>⚙️ 설정</h2>
@@ -3071,8 +3072,14 @@
         $("userChip").textContent = currentUser.name.charAt(0);
         $("settingsUser").textContent = currentUser.name + "님, 안녕하세요! 🙏";
         if (isAdmin) loadMemberAdminLists();
+        if (new URL(location.href).searchParams.has("alert")) { goPage("inbox"); showInboxScreen("inbox"); }
       }
-      $("logoutBtn").onclick = () => {
+      $("logoutBtn").onclick = async () => {
+        try {
+          const subscription = await (await alertWorker)?.pushManager?.getSubscription();
+          if (subscription) await subscription.unsubscribe();
+          if (currentUser) localStorage.removeItem(prefsKey());
+        } catch { /* Continue signing out even if this device is offline. */ }
         clearAL();
         sb.auth.signOut();
         currentUser = null;
@@ -3226,15 +3233,13 @@
             return;
           }
         }
-        await db
-          .ref("notices")
-          .push({ title: t, body: b, pdfUrl, date: new Date().toISOString() });
+        const posted = await db.ref("notices").push({ title: t, body: b, pdfUrl, date: new Date().toISOString() });
         $("noticeTitle").value = "";
         $("noticeBody").value = "";
         $("noticePdfInput").value = "";
         $("noticePdfSelected").style.display = "none";
         $("postNoticeBtn").disabled = false;
-        showToast("✅ 공지 등록!");
+        await publishAlert("notice",posted.key,t);
       };
       let _nd = {};
       const inboxSources = new Map();
@@ -3253,6 +3258,7 @@
           if (markAll) read.add(token);
           const row = document.createElement("button");
           row.className = "item";
+          row.dataset.alert = token;
           const category = {notice:"공지", bulletin:"주보", sermon:"설교"}[group];
           row.innerHTML = '<span class="icon"></span><span class="itemcontent"><strong></strong><br><small class="date"></small></span>';
           row.querySelector(".icon").textContent = {notice:"📢", bulletin:"📄", sermon:"🎥"}[group];
@@ -3285,6 +3291,14 @@
         }
         if (!entries.length) list.textContent = "새 알림이 없습니다.";
         if (markAll) localStorage.setItem(key, JSON.stringify([...read]));
+        const link = new URL(location.href);
+        const alertId = link.searchParams.get("alert");
+        const selected = alertId && [...list.children].find(el => el.dataset.alert === alertId);
+        if (selected) {
+          link.searchParams.delete("alert");
+          history.replaceState(null,"",link);
+          selected.click();
+        }
       }
       function showInboxScreen(name) {
         const root = $("page-inbox");
@@ -3323,23 +3337,50 @@
         }
         permissionLabel();
       };
-      $("save").onclick = () => {
-        localStorage.setItem(prefsKey(), JSON.stringify({enabled:$("master").classList.contains("on"),groups:categoryButtons.map(el => el.classList.contains("on"))}));
-        showToast("알림 설정을 저장했습니다.");
-      };
       const alertWorker = navigator.serviceWorker?.register("./church-alert-worker.js").catch(() => null);
-      async function updateInboxSource(group, entries) {
-        const previous = inboxSources.get(group);
-        inboxSources.set(group, entries);
-        if (!previous || !currentUser || window.Notification?.permission !== "granted") return;
-        const prefs = inboxPrefs();
-        if (!prefs.enabled || !prefs.groups[["notice","bulletin","sermon"].indexOf(group)]) return;
-        const known = new Set(previous.map(entry => entry.id));
-        const registration = await alertWorker;
-        for (const entry of entries.filter(entry => !known.has(entry.id))) {
-          if (registration?.active) await registration.showNotification("장유서은교회", {body:entry.item.title || "새 소식이 있습니다.",tag:group+entry.id}).catch(()=>{});
-        }
+      async function pushRequest(body) {
+        const {data,error} = await sb.functions.invoke("church-push",{body});
+        if (error) throw error;
+        return data;
       }
+      $("save").onclick = async () => {
+        const enabled = $("master").classList.contains("on");
+        const groups = categoryButtons.map(el => el.classList.contains("on"));
+        $("save").disabled = true;
+        try {
+          const worker = await alertWorker;
+          if (!worker?.pushManager) throw new Error();
+          const registration = await navigator.serviceWorker.ready;
+          let subscription = await registration.pushManager.getSubscription();
+          if (enabled) {
+            if (!subscription) {
+              const {key} = await pushRequest({action:"key"});
+              const bytes = Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+              subscription = await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+            }
+            await pushRequest({action:"subscribe",subscription:subscription.toJSON(),groups:["notice","bulletin","sermon"].filter((_,i)=>groups[i])});
+          } else if (subscription) {
+            await pushRequest({action:"remove",endpoint:subscription.endpoint});
+            await subscription.unsubscribe();
+          }
+          localStorage.setItem(prefsKey(),JSON.stringify({enabled,groups}));
+          showToast("알림 설정을 저장했습니다.");
+        } catch {
+          showToast("저장하지 못했습니다. 기기 알림 권한을 확인하고 다시 시도해 주세요.");
+        } finally { $("save").disabled = false; }
+      };
+      async function publishAlert(group,id,title) {
+        const category = {notice:"공지",bulletin:"주보",sermon:"설교"}[group];
+        if (!confirm("등록했습니다. 다음 알림을 보내시겠습니까?\n\n" + title + "\n받는 대상: " + category + " 알림을 켠 성도")) {
+          showToast("알림 없이 등록했습니다.");
+          return;
+        }
+        try {
+          const result = await pushRequest({action:"send",group,id,title});
+          showToast("등록 완료 · 알림 전송 " + result.sent + "/" + result.total + "대");
+        } catch { showToast("게시물은 등록됐지만 알림 발송에 실패했습니다."); }
+      }
+      function updateInboxSource(group,entries) { inboxSources.set(group,entries); }
       $("readall").onclick = () => renderInbox(true);
       db.ref("notices").on("value", (snap) => {
         updateInboxSource("notice", Object.entries(snap.val() || {}).map(([id, item]) => ({group:"notice", id, item})));
@@ -3668,9 +3709,7 @@
             "bulletinProgressFill",
             "bulletinProgressText",
           );
-          await db
-            .ref("bulletins")
-            .push({
+          const posted = await db.ref("bulletins").push({
               title: t,
               pdfUrl,
               date: new Date(issueDate + "T12:00:00").toISOString(),
@@ -3682,7 +3721,7 @@
           $("bulletinTitle").value = "";
           $("bulletinIssueDate").value = todayDateValue();
           $("bulletinUploadBtn").disabled = false;
-          showToast("✅ 주보 등록 완료!");
+          await publishAlert("bulletin",posted.key,t);
         } catch (e) {
           $("bulletinUploadBtn").disabled = false;
           showToast("❌ 실패: " + e.message);
@@ -3836,7 +3875,7 @@
       });
 
       // ── 설교 ──
-      $("postSermonBtn").onclick = () => {
+      $("postSermonBtn").onclick = async () => {
         if (!isAdmin) return;
         const t = $("sermonTitle").value.trim();
         const s = $("sermonSub").value.trim();
@@ -3845,7 +3884,7 @@
           showToast("제목을 입력하세요");
           return;
         }
-        db.ref("sermons").push({
+        const posted = await db.ref("sermons").push({
           title: t,
           sub: s,
           url: u,
@@ -3854,7 +3893,7 @@
         $("sermonTitle").value = "";
         $("sermonSub").value = "";
         $("sermonUrl").value = "";
-        showToast("✅ 영상 등록!");
+        await publishAlert("sermon",posted.key,t);
       };
       function getVid(value) {
         try {
