@@ -1600,7 +1600,7 @@
       .date-doc-result { margin-top:14px; padding:15px; border-radius:13px; background:#f4f7fd; }
       .date-doc-title { font-weight:800; color:var(--text); margin-bottom:5px; }
       .date-doc-meta { color:var(--sub); font-size:12px; margin-bottom:12px; }
-      .date-doc-open { display:flex; min-height:46px; align-items:center; justify-content:center; border-radius:11px; background:linear-gradient(135deg,#1d4ed8,#3b82f6); color:#fff; text-decoration:none; font-weight:800; }
+      .date-doc-open { display:flex; width:100%; box-sizing:border-box; margin-top:10px; min-height:46px; align-items:center; justify-content:center; border-radius:11px; background:linear-gradient(135deg,#1d4ed8,#3b82f6); color:#fff; text-decoration:none; font-weight:800; }
       .public-directions { margin:16px 0 28px; padding:18px; border:1px solid #e4eaf5; background:#fff; border-radius:18px; }
       .public-directions h3 { margin:0 0 8px; font-size:17px; }
       .public-directions p { color:var(--sub); font-size:13px; line-height:1.6; margin:0 0 12px; }
@@ -3556,9 +3556,35 @@
         const recovered = originalUrl.includes("/r6mvspncdwucyo2kx5pg.pdf");
         const url = recovered ? "./recovered/bulletin-2026-12-06.pdf" : (/^https:\/\//i.test(originalUrl) ? escapeHtml(originalUrl) : "");
         const label = isBulletin ? "주보 PDF 열기" : "주생 PDF 열기";
-        target.innerHTML = `<div class="date-doc-title">${title}</div><div class="date-doc-meta">${chosen} · 👁 ${Number(match.item.views || 0)}회</div>${url ? `<div class="pdf-preview">${recovered ? '<img src="./recovered/bulletin-2026-12-06.jpg" alt="주보 첫 페이지 미리보기" style="width:100%;height:auto">' : '<iframe title="PDF 미리보기" src="' + url + '" style="width:100%;height:480px;border:0"></iframe>'}</div><a class="date-doc-open" href="${url}" target="_blank" rel="noopener">📄 ${label}</a><a class="date-doc-open" href="${url}" download>⬇ PDF 다운로드</a>` : '<div class="empty2">PDF 주소를 확인할 수 없습니다.</div>'}`;
+        target.innerHTML = `<div class="date-doc-title">${title}</div><div class="date-doc-meta">${chosen} · 👁 ${Number(match.item.views || 0)}회</div>${url ? `<div class="pdf-preview">${recovered ? '<img src="./recovered/bulletin-2026-12-06.jpg" alt="주보 첫 페이지 미리보기" style="width:100%;height:auto">' : '<iframe title="PDF 미리보기" src="' + url + '" style="width:100%;height:480px;border:0"></iframe>'}</div><a class="date-doc-open" href="${url}" target="_blank" rel="noopener">📄 ${label}</a><button class="date-doc-open date-doc-download" type="button" data-pdf-url="${url}" data-pdf-name="${isBulletin ? "주보" : "주생"}-${chosen}.pdf">⬇ PDF 다운로드</button>` : '<div class="empty2">PDF 주소를 확인할 수 없습니다.</div>'}`;
 
       }
+
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".date-doc-download");
+        if (!button) return;
+        const url = button.dataset.pdfUrl;
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = "다운로드 중...";
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("PDF 다운로드 실패");
+          const objectUrl = URL.createObjectURL(await response.blob());
+          const link = document.createElement("a");
+          link.href = objectUrl;
+          link.download = button.dataset.pdfName || "church-document.pdf";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        } catch {
+          showToast("다운로드가 제한되었습니다. PDF 열기 후 공유 메뉴에서 파일에 저장해 주세요.");
+        } finally {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      });
 
       // ── Cloudinary PDF 업로드 ──
       async function uploadPdf(file, progressId, fillId, textId) {
